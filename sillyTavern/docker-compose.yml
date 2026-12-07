@@ -1,0 +1,25 @@
+services:
+  sillytavern:
+    image: ghcr.io/sillytavern/sillytavern:latest
+    container_name: sillytavern
+    userns_mode: keep-id
+    user: "1000:1000"          # замени на свои id -u и id -g
+    cap_drop:
+      - ALL
+    security_opt:
+      - no-new-privileges:true
+    ports:
+      - "8000:8000"
+    environment:
+      - HOME=/app
+    volumes:
+      - ${ST_HOME}/Passwords:/app/Passwords
+      - ${ST_HOME}/Notes:/app/Notes
+    networks:
+      - backend
+      - default
+
+networks:
+  backend:
+    external: true
+  default: {}

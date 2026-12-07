@@ -1,0 +1,37 @@
+# ===== СЕКРЕТЫ =====
+.env
+*.env
+!.env.example
+*.secret
+**/secrets.json
+**/cookie-secret.txt
+**/*.pem
+**/*.key
+**/key.pem
+**/cert.pem
+**/https-cert.pem
+**/https-key.pem
+
+# ===== ДАННЫЕ И РАНТАЙМ =====
+**/data/
+**/data.bak/
+**/index-v2/
+**/*.db
+**/*.db-shm
+**/*.db-wal
+**/*.sqlite
+**/*.lock
+**/syncthing.lock
+**/telemetry-id
+**/addresses.csv
+**/config.xml
+**/.migrated
+**/.bash-permission-migrated
+flood/config/.local/share/
+
+# ===== ЛОГИ И МУСОР =====
+**/*.log
+**/*.tmp
+.DS_Store
+*.swp
+*~

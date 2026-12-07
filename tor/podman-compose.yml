@@ -1,0 +1,12 @@
+services:
+  tor-client:
+    image: docker.io/rustit/tor_client_minimal:latest
+    userns_mode: keep-id
+    user: "1000:1000"
+    volumes:
+      - ./etc:/etc/tor:ro
+      - ./data:/var/lib/tor
+    ports:
+      - "127.0.0.1:9050:9050"
+      - "127.0.0.1:9051:9051"
+    restart: unless-stopped

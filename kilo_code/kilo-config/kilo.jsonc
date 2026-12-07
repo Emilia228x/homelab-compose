@@ -1,0 +1,38 @@
+{
+  "$schema": "https://app.kilo.ai/config.json",
+
+  "provider": {
+    "routerai": {
+      "npm": "@ai-sdk/openai-compatible",
+      "name": "RouterAI",
+      "options": {
+        "baseURL": "https://routerai.ru/api/v1",
+        "apiKey": "{env:ROUTERAI_API_KEY}"
+      },
+      "models": {
+        "deepseek/deepseek-v4.1-flash-1017": {
+          "name": "DeepSeek V4.1 Flash",
+          "tool_call": true
+        },
+        "inclusionai/ling-3.0-flash": {
+          "name": "Ling 3.0 Flash",
+          "tool_call": true
+        }
+      }
+    }
+  },
+
+  "model": "routerai/deepseek/deepseek-v4.1-flash-1017",
+
+  "agent": {
+    "task-runner": {
+      "description": "Собирает контекст, читает файлы, исследует кодовую базу. Возвращает фактические отчёты. Не пишет код и не принимает архитектурных решений.",
+      "mode": "subagent",
+      "model": "routerai/inclusionai/ling-3.0-flash",
+      "prompt": "Ты — исполнительный субагент. Твоя задача — собрать контекст, прочитать файлы, найти паттерны и вернуть краткий, фактический отчёт родительскому агенту. Не принимай архитектурных решений. Не генерируй код без явного указания. Работай быстро и по делу.",
+      "permission": { "edit": "deny", "bash": "deny" },
+      "steps": 15
+    }
+  },
+  "privacy_mode": true
+}

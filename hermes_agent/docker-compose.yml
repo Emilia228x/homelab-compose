@@ -1,0 +1,71 @@
+# Hermes Agent (Nous Research): gateway + web-дашборд в одном контейнере.
+# Официальная дока: https://hermes-agent.nousresearch.com/docs/user-guide/docker
+#
+# 1) Первый запуск, один раз. Интерактивный мастер настройки, ключи попадут в ~/.hermes/.env:
+#      mkdir -p ~/.hermes
+#      docker run -it --rm -e HERMES_UID=$(id -u) -e HERMES_GID=$(id -g) \
+#        -v ~/.hermes:/opt/data nousresearch/hermes-agent setup
+#
+# 2) Рядом с этим файлом создай .env (его читает docker compose):
+#      HERMES_UID=1000                          # результат `id -u`
+#      HERMES_GID=1000                          # результат `id -g`
+#      HERMES_DASHBOARD_BASIC_AUTH_USERNAME=admin
+#      HERMES_DASHBOARD_BASIC_AUTH_PASSWORD=придумай-длинный-пароль
+#      HERMES_DASHBOARD_BASIC_AUTH_SECRET=...   # openssl rand -hex 32
+#
+# 3) Запуск:
+#      docker compose up -d
+#      docker compose logs -f
+#
+# Дашборд: http://127.0.0.1:9119 (логин и пароль из .env)
+
+services:
+  hermes:
+    image: docker.io/nousresearch/hermes-agent:latest   # для фиксации версии замени latest на X.Y.Z
+    container_name: hermes
+    userns_mode: "keep-id:uid=10000,gid=10000"
+    command: gateway run
+
+    # Порты открыты только на localhost хоста. Наружу в интернет их выставлять небезопасно.
+    # Для доступа с других машин лучше SSH-туннель, Tailscale или reverse proxy с HTTPS.
+    ports:
+    - "127.0.0.1:8642:8642"     # gateway: API-сервер и health-endpoint
+    - "9119:9119"               # web-дашборд
+
+    # Все данные Hermes (конфиг, ключи, сессии, память, скиллы) живут в одной папке.
+    # Не запускай два gateway-контейнера на одной и той же папке.
+    volumes:
+      - ~/.hermes:/opt/data
+
+    # Chromium для браузерных инструментов агента требует больше shared memory.
+    shm_size: "1gb"
+
+    environment:
+      # Запуск от твоего пользователя, чтобы не было проблем с правами на ~/.hermes
+      - HERMES_UID=10000
+      - HERMES_GID=10000
+
+      # Дашборд слушает 0.0.0.0 внутри контейнера, поэтому авторизация обязательна.
+      # Без неё он намеренно не стартует.
+      - HERMES_DASHBOARD=1
+      - HERMES_DASHBOARD_BASIC_AUTH_USERNAME=${HERMES_DASHBOARD_BASIC_AUTH_USERNAME:?set HERMES_DASHBOARD_BASIC_AUTH_USERNAME in .env}
+      - HERMES_DASHBOARD_BASIC_AUTH_PASSWORD=${HERMES_DASHBOARD_BASIC_AUTH_PASSWORD:?set HERMES_DASHBOARD_BASIC_AUTH_PASSWORD in .env}
+      - HERMES_DASHBOARD_BASIC_AUTH_SECRET=${HERMES_DASHBOARD_BASIC_AUTH_SECRET:-}
+
+      # Опционально: OpenAI-совместимый API-сервер (Open WebUI, LobeChat и т.п.).
+      # Ключ минимум 8 символов, сгенерировать можно так: openssl rand -hex 32
+      # - API_SERVER_ENABLED=true
+      # - API_SERVER_HOST=0.0.0.0
+      # - API_SERVER_KEY=${API_SERVER_KEY}
+
+      # Опционально: передать ключи через compose вместо ~/.hermes/.env
+      # - ANTHROPIC_API_KEY=${ANTHROPIC_API_KEY}
+      # - OPENAI_API_KEY=${OPENAI_API_KEY}
+      # - TELEGRAM_BOT_TOKEN=${TELEGRAM_BOT_TOKEN}
+    networks:
+      - backend
+
+networks:
+  backend:
+    external: true
+    name: backend

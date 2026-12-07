@@ -1,0 +1,36 @@
+services:
+  flood:
+    image: docker.io/jesec/flood:latest
+    container_name: flood
+    hostname: flood
+    restart: unless-stopped
+
+    # Rootless Podman: keep-id запускает процесс от твоего UID,
+    # поэтому директива user не нужна и не должна переопределять UID.
+    userns_mode: keep-id
+
+    # Пути совпадают с хостом: rtorrent отдаёт пути хоста.
+    command: ["--port", "3000",
+              "--allowedpath", "${HOME}/Games",
+              "--allowedpath", "${HOME}/Roms",
+              "--allowedpath", "${HOME}/Music",
+              "--allowedpath", "${HOME}/Videos"]
+    environment:
+      HOME: /config
+
+    volumes:
+      - ${HOME}/.compose/flood/config:/config
+      - ${HOME}/.local/state/rtorrent:${HOME}/.local/state/rtorrent
+      - ${HOME}/.local/state/rtorrent/session:${HOME}/.local/state/rtorrent/session
+      - ${HOME}/Games:${HOME}/Games
+      - ${HOME}/Roms:${HOME}/Roms
+      - ${HOME}/Music:${HOME}/Music
+      - ${HOME}/Videos:${HOME}/Videos
+
+    ports:
+      - "127.0.0.1:3000:3000"
+
+    security_opt:
+      - no-new-privileges:true
+    cap_drop:
+      - ALL

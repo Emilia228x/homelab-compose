@@ -1,0 +1,23 @@
+services:
+  kilo:
+    image: ghcr.io/kilo-org/kilocode
+    env_file: .env
+    environment:
+      HOME: /home/node
+    stdin_open: true
+    tty: true
+    userns_mode: "keep-id:uid=1000,gid=1000"
+    volumes:
+      - ./workspace:/workspace
+      - ./kilo-config:/home/node/.config/kilo
+      - ./kilo-data:/home/node/.local
+    tmpfs:
+      - /tmp
+      - /home/node/.cache
+    cap_drop:
+      - ALL
+    security_opt:
+      - no-new-privileges:true
+    working_dir: /workspace
+    #mem_limit: 3g
+    #pids_limit: 512

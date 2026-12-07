@@ -1,0 +1,73 @@
+name: librechat
+
+services:
+  api:
+    image: ghcr.io/danny-avila/librechat:latest   # лучше запинить конкретную версию
+    container_name: librechat-api
+    restart: unless-stopped
+    env_file: .env
+    environment:
+      HOST: 0.0.0.0
+      PORT: 3080
+      MONGO_URI: mongodb://${MONGO_USER}:${MONGO_PASS}@mongodb:27017/LibreChat?authSource=admin
+      DOMAIN_CLIENT: http://192.168.0.90:3080   # должен совпадать с адресом, который открываешь в браузере
+      DOMAIN_SERVER: http://192.168.0.90:3080
+      SEARCH: "true"
+      DEBUG_LOGGING: "false"
+      NODE_OPTIONS: "--max-old-space-size=768"
+      SEARXNG_INSTANCE_URL: http://searxng:8282
+    depends_on:
+      - mongodb
+    ports:
+      - "192.168.0.90:3080:3080"                # конкретный IP, а не 0.0.0.0, чтобы не светить все интерфейсы
+    networks:
+      - front                       # наружу, чтобы ходить к API провайдеров
+      - back                        # к базе
+    volumes:
+      - lc_uploads:/app/uploads
+      - lc_images:/app/client/public/images
+      - lc_logs:/app/logs
+      - ./librechat.yaml:/app/librechat.yaml:ro
+    tmpfs:
+      - /tmp
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+   # mem_limit: 1g
+   # cpus: "1.0"
+   # pids_limit: 256
+
+  mongodb:
+    image: docker.io/library/mongo:7
+    container_name: librechat-mongo
+    restart: unless-stopped
+    command: ["mongod", "--bind_ip_all", "--wiredTigerCacheSizeGB", "0.25", "--quiet"]
+    environment:
+      MONGO_INITDB_ROOT_USERNAME: ${MONGO_USER}
+      MONGO_INITDB_ROOT_PASSWORD: ${MONGO_PASS}
+    volumes:
+      - mongo_data:/data/db
+    tmpfs:
+      - /tmp
+    networks:
+      - back                        # только внутренняя сеть, без портов наружу
+    read_only: true
+    cap_drop: [ALL]
+    cap_add: [CHOWN, DAC_OVERRIDE, FOWNER, SETUID, SETGID]
+    security_opt: ["no-new-privileges:true"]
+   # mem_limit: 512m
+   # cpus: "0.5"
+   # pids_limit: 256
+
+networks:
+  front:
+    driver: bridge
+  back:
+    driver: bridge
+    internal: true                  # маршрута во внешний мир нет
+
+volumes:
+  mongo_data:
+  lc_uploads:
+  lc_images:
+  lc_logs:

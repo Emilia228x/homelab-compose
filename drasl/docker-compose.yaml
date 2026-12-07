@@ -1,0 +1,9 @@
+services:
+  drasl:
+    image: docker.io/unmojang/drasl
+    ports:
+      - "25585:25585"
+    volumes:
+      - ./config:/etc/drasl
+      - ./data:/var/lib/drasl
+    restart: always

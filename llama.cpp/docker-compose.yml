@@ -1,0 +1,30 @@
+services:
+  llama:
+    image: ghcr.io/ggml-org/llama.cpp:server-cuda
+    container_name: llama-server
+    tmpfs:
+      - /tmp
+    cap_drop:
+      - ALL
+    security_opt:
+      - no-new-privileges:true
+    volumes:
+      - ${HOME}/.models:/models:ro
+      - ./models.ini:/models.ini:ro
+    ports:
+      - "8080:8080"
+    restart: unless-stopped
+    devices:
+      - nvidia.com/gpu=all
+    command:
+      - --host
+      - 0.0.0.0
+      - --port
+      - "8080"
+      - --models-preset
+      - /models.ini
+      - --models-max
+      - "1"
+networks:
+  backend:
+    name: backend

@@ -1,0 +1,27 @@
+version: 1.2.8   # версия схемы; если LibreChat на неё ругнётся, возьми актуальную из librechat.example.yaml
+
+cache: true
+
+endpoints:
+  custom:
+    - name: "RouterAI"
+      apiKey: "${ROUTERAI_API_KEY}"          # подставится из .env
+      baseURL: "https://routerai.ru/api/v1"
+      models:
+        default: ["deepseek/deepseek-v4.1-flash-1017"]   # замени на модели из кабинета
+        fetch: true                          # пытаться получить список моделей с сервера
+      titleConvo: true
+      titleModel: "current_model"
+      modelDisplayLabel: "RouterAI"
+webSearch:
+  searchProvider: "searxng"
+  searxngInstanceUrl: "${SEARXNG_INSTANCE_URL}"
+  searxngSearchOptions:
+    engines: "google,bing,duckduckgo,startpage,yahoo"
+    timeout: 10000
+  scraperProvider: "firecrawl"
+  firecrawlApiKey: "${FIRECRAWL_API_KEY}"
+  rerankerType: "none"
+  safeSearch: 1
+  allowedAddresses:
+    - "searxng:8282"   # приватный адрес надо явно разрешить, иначе LibreChat его заблокирует

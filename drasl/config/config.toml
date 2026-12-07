@@ -1,0 +1,14 @@
+# Drasl default config file
+
+# Example: drasl.example.com
+Domain = "localhost"
+
+# Example: https://drasl.example.com
+BaseURL = "http://localhost:25585"
+
+# List of usernames who automatically become admins of the Drasl instance
+DefaultAdmins = [env("DRASL_DEFAULT_ADMINS", "admin")]
+
+[RegistrationNewPlayer]
+Allow = true
+RequireInvite = true

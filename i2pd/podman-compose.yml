@@ -1,0 +1,18 @@
+services:
+  i2pd:
+    image: docker.io/purplei2p/i2pd:latest
+    network_mode: "pasta:--map-gw"
+    userns_mode: keep-id
+    user: "1000:1000"
+    volumes:
+        - ./data:/home/i2pd/data
+        - ./etc:/etc/i2pd:ro
+        - ./certs:/usr/share/i2pd/certificates
+    ports:
+        - "127.0.0.1:4444:4444"   # HTTP proxy (только локально — ок)
+        - "127.0.0.1:4447:4447"   # SOCKS proxy
+        - "127.0.0.1:7070:7070"   # webconsole
+        - "8443:8443/tcp"         # NTCP2
+        - "8443:8443/udp"         # SSU2
+    restart: unless-stopped
+    entrypoint: /bin/sh -c "rm -f /home/i2pd/data/certificates/i2pd_certificates && exec /entrypoint.sh"

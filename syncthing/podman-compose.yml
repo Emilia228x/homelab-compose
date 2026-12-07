@@ -1,0 +1,18 @@
+services:
+  syncthing:
+    image: docker.io/syncthing/syncthing:latest
+    userns_mode: keep-id
+    user: "1000:1000"
+    hostname: syncthing
+    environment:
+      - STNOUPGRADE=1
+      - HOME=/home/changeme
+    volumes:
+      - ./config:/var/syncthing/config
+      - ${HOME}/Passwords:${HOME}/Passwords
+      - ${HOME}/Notes:${HOME}/Notes
+    ports:
+      - "127.0.0.1:8384:8384"
+      - "22000:22000/tcp"
+      - "22000:22000/udp"
+      - "21027:21027/udp"

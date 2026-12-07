@@ -1,0 +1,29 @@
+networks:
+  backend:
+    name: backend
+
+services:
+  startlux:
+    image: docker.io/emilia228x/startlux-decision:latest
+    container_name: startlux-decide
+    restart: unless-stopped
+    networks:
+      - backend
+    ports:
+      - "127.0.0.1:8090:8090"
+    volumes:
+      - ${HOME}/.models:/models:ro
+    command:
+      - serve
+      - --model
+      - /models/StartLux-Decision-v1.1-2B-Instant
+      - --backend
+      - llamacpp
+      - --llamacpp-url
+      - http://llama-server:8080
+      - --host
+      - "0.0.0.0"
+      - --port
+      - "8090"
+    environment:
+      STARTLUX_LLAMACPP_BIDIR: server
